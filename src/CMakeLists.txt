@@ -533,6 +533,8 @@ set(SOURCE_FILES
         providers/moltorino/MoltorinoSupporterBadges.hpp
         providers/moltorino/MoltorinoUpdater.cpp
         providers/moltorino/MoltorinoUpdater.hpp
+        providers/moltorino/StreamerbotAds.cpp
+        providers/moltorino/StreamerbotAds.hpp
 
         providers/potat/PotatCommands.cpp
         providers/potat/PotatCommands.hpp
@@ -1100,6 +1102,8 @@ set(SOURCE_FILES
         widgets/helper/OverlayInteraction.hpp
         widgets/helper/PinnedMessageBanner.cpp
         widgets/helper/PinnedMessageBanner.hpp
+        widgets/helper/AdBanner.cpp
+        widgets/helper/AdBanner.hpp
         widgets/helper/PollBanner.cpp
         widgets/helper/PollBanner.hpp
         widgets/helper/PredictionBanner.cpp

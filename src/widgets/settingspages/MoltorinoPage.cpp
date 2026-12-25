@@ -1552,6 +1552,34 @@ MoltorinoPage::MoltorinoPage()
         ->setToolTip("Choose how pinned, poll, and prediction banners share "
                      "the space above chat.");
 
+    view->addTitle("Ad warnings");
+    view->addDescription(
+        "Count down to your own ad breaks above your chat, using "
+        "streamer.bot's WebSocket server.");
+
+    SettingWidget::checkbox("Show ad warnings from streamer.bot",
+                            s.showStreamerbotAdBanner)
+        ->setTooltip("Needs the event feed's ad actions in streamer.bot. The "
+                     "schedule one must be named \"Feed: ad schedule\".")
+        ->addTo(*view);
+
+    SettingWidget::lineEdit("streamer.bot address", s.streamerbotUrl,
+                            "ws://127.0.0.1:8080/")
+        ->setTooltip("The address, port and endpoint of the WebSocket server "
+                     "in streamer.bot.")
+        ->conditionallyEnabledBy(s.showStreamerbotAdBanner)
+        ->addTo(*view);
+
+    auto *streamerbotPassword =
+        SettingWidget::lineEdit("streamer.bot password", s.streamerbotPassword);
+    streamerbotPassword->findChild<QLineEdit *>()->setEchoMode(
+        QLineEdit::Password);
+    streamerbotPassword
+        ->setTooltip("Only needed if authentication is turned on in "
+                     "streamer.bot's WebSocket server.")
+        ->conditionallyEnabledBy(s.showStreamerbotAdBanner)
+        ->addTo(*view);
+
     view->addTitle("Channel points and rewards");
     view->addDescription(
         "Choose how your points balance and rewards menu behave.");

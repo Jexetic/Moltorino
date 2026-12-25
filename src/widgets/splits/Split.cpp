@@ -41,6 +41,7 @@
 #include "widgets/dialogs/SelectChannelFiltersDialog.hpp"
 #include "widgets/dialogs/UserInfoPopup.hpp"
 #include "widgets/helper/AutoModReviewBar.hpp"
+#include "widgets/helper/AdBanner.hpp"
 #include "widgets/helper/ChannelView.hpp"
 #include "widgets/helper/DebugPopup.hpp"
 #include "widgets/helper/NotebookTab.hpp"
@@ -238,6 +239,15 @@ Split::Split(QWidget *parent)
     this->signalHolder_.managedConnect(this->focused, [this] {
         this->refreshSelectedYouTube();
     });
+
+    this->signalHolder_.managedConnect(
+        StreamerbotAds::instance().warningChanged, [this] {
+            this->updateAdBanner();
+        });
+    this->signalHolder_.managedConnect(
+        getApp()->getAccounts()->twitch.currentUserChanged, [this] {
+            this->updateAdBanner();
+        });
 
     getSettings()->showInputPlaceholder.connect(
         [this](const bool &, auto) {
@@ -628,7 +638,8 @@ bool Split::hasVisibleBanner() const
 {
     return (this->pinnedBanner_ && this->pinnedBanner_->isVisible()) ||
            (this->predictionBanner_ && this->predictionBanner_->isVisible()) ||
-           (this->pollBanner_ && this->pollBanner_->isVisible());
+           (this->pollBanner_ && this->pollBanner_->isVisible()) ||
+           (this->adBanner_ && this->adBanner_->isVisible());
 }
 
 void Split::refreshInputState(const QString &inputText)
@@ -733,6 +744,42 @@ PollBanner *Split::ensurePollBanner()
     });
 
     return banner;
+}
+
+void Split::updateAdBanner()
+{
+    // streamer.bot only knows about the streamer's own ads
+    const auto channel = this->getTwitchFeatureChannel();
+    const auto &warning = StreamerbotAds::instance().warning();
+    if (!warning || !channel || !channel->isBroadcaster())
+    {
+        if (this->adBanner_ != nullptr)
+        {
+            this->adBanner_->setWarning(std::nullopt);
+        }
+        return;
+    }
+
+    if (this->adBanner_ == nullptr)
+    {
+        this->adBanner_ = new AdBanner(this, this);
+        this->applyScaleToLazyChild(this->adBanner_);
+
+        // Above all other banners
+        QWidget *before = this->view_;
+        for (QWidget *banner : std::initializer_list<QWidget *>{
+                 this->pollBanner_, this->predictionBanner_,
+                 this->pinnedBanner_})
+        {
+            if (banner != nullptr)
+            {
+                before = banner;
+            }
+        }
+        this->vbox_->insertWidget(this->vbox_->indexOf(before),
+                                  this->adBanner_);
+    }
+    this->adBanner_->setWarning(warning);
 }
 
 void Split::cycleBannerSelection()
@@ -1061,6 +1108,7 @@ void Split::updateTwitchFeatureChannel()
     this->twitchFeatureChannel_ = preferred;
     this->clearTwitchFeatureState();
     this->bindTwitchFeatureChannel(preferred);
+    this->updateAdBanner();
     this->primingBannerState_ = wasPriming;
 }
 

@@ -30,6 +30,7 @@ class SplitHeader;
 class PinnedMessageBanner;
 class AutoModReviewBar;
 class PollBanner;
+class AdBanner;
 class PredictionBanner;
 class SplitInput;
 class SplitContainer;
@@ -187,6 +188,7 @@ private:
     PinnedMessageBanner *ensurePinnedBanner();
     PredictionBanner *ensurePredictionBanner();
     PollBanner *ensurePollBanner();
+    void updateAdBanner();
     void cycleBannerSelection();
     void handleBannerDismissed();
     void updateBannerVisibility();
@@ -221,6 +223,7 @@ private:
     PinnedMessageBanner *pinnedBanner_{};
     PredictionBanner *predictionBanner_{};
     PollBanner *pollBanner_{};
+    AdBanner *adBanner_{};
     ChannelView *const view_;
     AutoModReviewBar *autoModReviewBar_{};
     QString autoModChannelFilter_;
