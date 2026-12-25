@@ -133,8 +133,8 @@ jobs:
     strategy:
       matrix:
         include:
-          # Windows
-          - os: windows-latest
+          # Windows (libwebm doesn't compile with the Visual Studio 2026 on windows-latest)
+          - os: windows-2022
             qt-version: 6.9.3
             force-lto: true
             skip-artifact: false
