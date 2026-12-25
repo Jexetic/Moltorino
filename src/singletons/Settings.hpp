@@ -1223,6 +1223,13 @@ public:
     /// scoring-based Intelligent mode by default.
     IntSetting bannerStackMode{"/moltorino/banners/stackModeV2", 3};
 
+    /// Ad warnings from streamer.bot
+    BoolSetting showStreamerbotAdBanner{"/moltorino/streamerbot/showAdBanner",
+                                        false};
+    QStringSetting streamerbotUrl{"/moltorino/streamerbot/url",
+                                  "ws://127.0.0.1:8080/"};
+    QStringSetting streamerbotPassword{"/moltorino/streamerbot/password", ""};
+
     /// Moderation
     BoolSetting enableRepeatedMessageDetector{
         "/moltorino/moderation/repeatedMessages/enabled", true};

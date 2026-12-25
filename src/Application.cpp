@@ -72,6 +72,7 @@
 #include "providers/moltorino/MoltorinoPresence.hpp"
 #include "providers/moltorino/MoltorinoSupporterBadges.hpp"
 #include "providers/moltorino/MoltorinoUpdater.hpp"
+#include "providers/moltorino/StreamerbotAds.hpp"
 #include "singletons/Logging.hpp"
 #include "singletons/Paths.hpp"
 #include "singletons/Settings.hpp"
@@ -326,6 +327,7 @@ void Application::initialize(Settings &settings, const Modes &modes,
     this->streamerMode->start();
 
     getMoltorinoPresence()->init();
+    StreamerbotAds::instance().init();
     getMoltorinoUpdater()->init(!this->args_.isFramelessEmbed &&
                                 !modes.isPortable &&
                                 !modes.isExternallyPackaged);
@@ -866,6 +868,7 @@ void Application::aboutToQuit()
     ABOUT_TO_QUIT.store(true);
 
     getMoltorinoPresence()->stopHeartbeat();
+    StreamerbotAds::instance().stop();
 
     this->eventSub->setQuitting();
 
@@ -882,6 +885,7 @@ void Application::aboutToQuit()
 void Application::stop()
 {
     getMoltorinoPresence()->stopHeartbeat();
+    StreamerbotAds::instance().stop();
     this->nmServer.reset();
     this->tiktokChatServer.reset();
     this->dailyMessage.reset();
