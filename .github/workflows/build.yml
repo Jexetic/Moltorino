@@ -133,7 +133,7 @@ jobs:
     strategy:
       matrix:
         include:
-          # Windows (libwebm doesn't compile with the Visual Studio 2026 on windows-latest)
+          # Windows (pinned to Visual Studio 2022; windows-latest now has 2026)
           - os: windows-2022
             qt-version: 6.9.3
             force-lto: true
@@ -235,6 +235,7 @@ jobs:
       - name: Install dependencies (Windows)
         if: startsWith(matrix.os, 'windows')
         run: |
+          # MSVC's permissive mode (the default before C++20) rejects libwebm's parser with C2248
           mkdir build
           cd build
           conan install .. \
@@ -242,6 +243,7 @@ jobs:
               -c tools.cmake.cmaketoolchain:generator="Ninja" \
               -b missing \
               -c tools.build:jobs=4 \
+              -c "libwebm/*:tools.build:cxxflags=['-permissive-']" \
               --output-folder=. \
               -o with_openssl3=True
           conan cache clean --source --build --download "*"
